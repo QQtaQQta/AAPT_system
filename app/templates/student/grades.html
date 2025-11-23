@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Оценки</h3>
+<table class="table">
+  <thead><tr><th>Предмет</th><th>Оценка</th><th>Тип</th><th>Дата</th><th>Учитель</th></tr></thead>
+  <tbody>
+    {% for g in grades %}
+      <tr>
+        <td>{{ g.schedule.subject.name if g.schedule and g.schedule.subject else '-' }}</td>
+        <td>{{ g.value }}</td>
+        <td>{{ g.grade_type }}</td>
+        <td>{{ g.schedule.date.strftime('%Y-%m-%d') if g.schedule else '-' }}</td>
+        <td>{{ g.schedule.subject.teacher.user.full_name if g.schedule and g.schedule.subject and g.schedule.subject.teacher else '-' }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5">Оценок нет</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

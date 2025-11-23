@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Моё расписание</h3>
+<table class="table">
+  <thead><tr><th>Дата</th><th>Время</th><th>Предмет</th><th>Группа</th></tr></thead>
+  <tbody>
+    {% for s in schedules %}
+      <tr>
+        <td>{{ s.date.strftime('%Y-%m-%d') }}</td>
+        <td>{{ s.time_start.strftime('%H:%M') }} — {{ s.time_end.strftime('%H:%M') }}</td>
+        <td>{{ s.subject.name }}</td>
+        <td>{{ s.group.group_name }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4">Нет записей</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

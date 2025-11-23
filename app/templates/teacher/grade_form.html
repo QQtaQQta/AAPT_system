@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h4>Поставить оценку — {{ schedule.subject.name }} (группа: {{ schedule.group.group_name }})</h4>
+<form method="post">
+  <div class="mb-3">
+    <label>Студент</label>
+    <select name="student_id" class="form-select">
+      {% for s in students %}
+        <option value="{{ s.id }}">{{ s.user.full_name or s.user.username }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="mb-3">
+    <label>Оценка (целое число)</label>
+    <input name="value" class="form-control" type="number" step="1" min="0" max="100" required>
+  </div>
+  <div class="mb-3">
+    <label>Тип оценки</label>
+    <input name="grade_type" class="form-control" placeholder="exam / test / homework" value="exam">
+  </div>
+  <button class="btn btn-success" type="submit">Сохранить</button>
+</form>
+{% endblock %}

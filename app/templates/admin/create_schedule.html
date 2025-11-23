@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Создать запись расписания</h3>
+<form method="post">
+  <div class="mb-2">
+    <label>Предмет</label>
+    <select name="subject_id" class="form-select">
+      {% for s in subjects %}
+        <option value="{{ s.id }}">{{ s.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="mb-2">
+    <label>Группа</label>
+    <select name="group_id" class="form-select">
+      {% for g in groups %}
+        <option value="{{ g.id }}">{{ g.group_name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="mb-2">
+    <label>Дата</label>
+    <input class="form-control" type="date" name="date" required>
+  </div>
+  <div class="mb-2">
+    <label>Время начала</label>
+    <input class="form-control" type="time" name="time_start" required>
+  </div>
+  <div class="mb-2">
+    <label>Время окончания</label>
+    <input class="form-control" type="time" name="time_end" required>
+  </div>
+  <button class="btn btn-primary">Создать</button>
+</form>
+{% endblock %}

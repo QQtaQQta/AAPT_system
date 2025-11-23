@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Админ-панель</h3>
+
+<div class="row">
+  <div class="col-md-6">
+    <h5>Создать группу</h5>
+    <form method="post" action="{{ url_for('admin.create_group') }}">
+      <div class="mb-2"><input class="form-control" name="name" placeholder="Название группы" required></div>
+      <button class="btn btn-primary">Создать</button>
+    </form>
+
+    <h5 class="mt-4">Создать предмет</h5>
+    <form method="post" action="{{ url_for('admin.create_subject') }}">
+      <div class="mb-2"><input class="form-control" name="name" placeholder="Название предмета" required></div>
+      <div class="mb-2">
+        <select name="teacher_id" class="form-select">
+          <option value="">Без привязки</option>
+          {% for t in teachers %}
+            <option value="{{ t.id }}">{{ t.user.full_name or t.user.username }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="btn btn-primary">Создать предмет</button>
+    </form>
+  </div>
+
+  <div class="col-md-6">
+    <h5>Создать учителя</h5>
+    <form method="post" action="{{ url_for('admin.create_teacher') }}">
+      <div class="mb-2"><input class="form-control" name="username" placeholder="login" required></div>
+      <div class="mb-2"><input class="form-control" name="full_name" placeholder="ФИО" required></div>
+      <div class="mb-2"><input class="form-control" type="password" name="password" placeholder="Пароль" required></div>
+      <button class="btn btn-primary">Создать учителя</button>
+    </form>
+  </div>
+</div>
+
+<hr/>
+<h5>Существующие группы</h5>
+<ul>
+  {% for g in groups %}
+    <li>{{ g.group_name }}</li>
+  {% else %}
+    <li>Нет групп</li>
+  {% endfor %}
+</ul>
+
+<h5>Предметы</h5>
+<ul>
+  {% for s in subjects %}
+    <li>{{ s.name }} {% if s.teacher %} — {{ s.teacher.user.full_name or s.teacher.user.username }}{% endif %}</li>
+  {% else %}
+    <li>Нет предметов</li>
+  {% endfor %}
+</ul>
+
+{% endblock %}

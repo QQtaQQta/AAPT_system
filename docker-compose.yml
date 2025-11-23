@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8000"
+    environment:
+      - DATABASE_HOST=db
+      - DATABASE_PORT=5432
+      - DATABASE_NAME=flask_database
+      - DATABASE_USERNAME=flask_user
+      - DATABASE_PASSWORD=flask_password
+      - SECRET_KEY=super_secure_change_me_please
+      - FLASK_ENV=production
+    depends_on:
+      - db
+    restart: unless-stopped
+    networks:
+      - flask-network
+    volumes:
+      - ./:/srv/app:rw
+
+  db:
+    image: postgres:18.1
+    environment:
+      POSTGRES_DB: flask_database
+      POSTGRES_USER: flask_user
+      POSTGRES_PASSWORD: flask_password
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+    networks:
+      - flask-network
+
+volumes:
+  postgres-data:
+
+networks:
+  flask-network:
+    driver: bridge

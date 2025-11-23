@@ -1,0 +1,5 @@
+body {
+  padding-bottom: 50px;
+}
+h3 { margin-top: 10px; margin-bottom: 15px; }
+.table td, .table th { vertical-align: middle; }

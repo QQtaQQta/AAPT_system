@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Статистика по группам</h3>
+<table class="table">
+  <thead><tr><th>Группа</th><th>Кол-во студентов</th><th>Средний балл</th></tr></thead>
+  <tbody>
+    {% for row in stats %}
+      <tr>
+        <td>{{ row.group.group_name }}</td>
+        <td>{{ row.count }}</td>
+        <td>{% if row.avg is not none %}{{ '%.2f'|format(row.avg) }}{% else %}-{% endif %}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="3">Нет данных</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
