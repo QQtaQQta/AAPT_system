@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h3>Расписание групп</h3>
+
+<form method="get" class="mb-3">
+  <label for="groupSelect">Выберите группу:</label>
+  <select id="groupSelect" name="group_id" class="form-select" onchange="this.form.submit()">
+    <option value="">-- выберите группу --</option>
+    {% for g in groups %}
+      <option value="{{ g.id }}" {% if selected_group and g.id == selected_group.id %}selected{% endif %}>
+        {{ g.group_name }}
+      </option>
+    {% endfor %}
+  </select>
+</form>
+
+{% if selected_group %}
+<h4>Расписание группы {{ selected_group.group_name }}</h4>
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>Дата</th>
+      <th>Время</th>
+      <th>Предмет</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for s in schedules %}
+      <tr>
+        <td>{{ s.date.strftime('%Y-%m-%d') }}</td>
+        <td>{{ s.time_start.strftime('%H:%M') }} — {{ s.time_end.strftime('%H:%M') }}</td>
+        <td>{{ s.subject.name }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="3">Расписание отсутствует</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+{% endblock %}

@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block content %}
-<h3>Расписание группы {{ student.group.group_name }}</h3>
+<h3>Расписание группы {{ student.group.group_name }} 🎀</h3>
 <table class="table">
-  <thead><tr><th>Дата</th><th>Время</th><th>Предмет</th><th>Учитель</th></tr></thead>
+  <thead><tr><th>Дата💖</th><th>Время💌</th><th>Предмет💖</th><th>Учитель💌</th></tr></thead>
   <tbody>
     {% for s in schedules %}
       <tr>
@@ -12,7 +12,7 @@
         <td>{{ s.subject.teacher.user.full_name if s.subject and s.subject.teacher else '-' }}</td>
       </tr>
     {% else %}
-      <tr><td colspan="4">Расписание пусто</td></tr>
+      <tr><td colspan="4">Расписание пусто 🎀</td></tr>
     {% endfor %}
   </tbody>
 </table>

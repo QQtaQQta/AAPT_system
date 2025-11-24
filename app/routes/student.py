@@ -18,6 +18,7 @@ def role_required(role):
         return wrapped
     return decorator
 
+
 @student_bp.route('/dashboard')
 @login_required
 @role_required('student')
@@ -27,19 +28,43 @@ def dashboard():
         flash('Профиль студента не найден', 'warning')
         return redirect(url_for('auth.logout'))
 
+    # Расписание студента
     schedules = Schedule.query.filter_by(group_id=student.group_id).order_by(Schedule.date, Schedule.time_start).all()
 
-    avg_per_subject = db.session.query(
-        Subject.id, Subject.name, func.avg(Grade.value).label('avg')
-    ).join(Schedule, Schedule.subject_id == Subject.id)\
-     .join(Grade, Grade.schedule_id == Schedule.id)\
-     .filter(Grade.student_id == student.id)\
-     .group_by(Subject.id, Subject.name).all()
+    # Средний балл по предметам (Общий)
+    avg_overall = db.session.query(
+        Subject.name.label('subject'),
+        func.avg(Grade.value).label('avg')
+    ).join(Schedule, Schedule.id == Grade.schedule_id) \
+     .join(Subject, Subject.id == Schedule.subject_id) \
+     .filter(Grade.student_id == student.id) \
+     .group_by(Subject.name) \
+     .order_by(Subject.name) \
+     .all()
 
+    # Средний балл по экзаменам
+    avg_exams = db.session.query(
+        Subject.name.label('subject'),
+        func.avg(Grade.value).label('avg')
+    ).join(Schedule, Schedule.id == Grade.schedule_id) \
+     .join(Subject, Subject.id == Schedule.subject_id) \
+     .filter(Grade.student_id == student.id, Grade.grade_type == 'exam') \
+     .group_by(Subject.name) \
+     .order_by(Subject.name) \
+     .all()
+
+    # Все оценки для детальной таблицы
     grades = Grade.query.filter_by(student_id=student.id).order_by(Grade.id.desc()).all()
 
-    return render_template('student/dashboard.html', student=student, schedules=schedules,
-                           avg_per_subject=avg_per_subject, grades=grades)
+    return render_template(
+        'student/dashboard.html',
+        student=student,
+        schedules=schedules,
+        avg_overall=avg_overall,
+        avg_exams=avg_exams,
+        grades=grades
+    )
+
 
 @student_bp.route('/schedule')
 @login_required
@@ -48,6 +73,7 @@ def schedule():
     student = Student.query.filter_by(user_id=current_user.id).first()
     schedules = Schedule.query.filter_by(group_id=student.group_id).order_by(Schedule.date, Schedule.time_start).all()
     return render_template('student/schedule.html', schedules=schedules, student=student)
+
 
 @student_bp.route('/grades')
 @login_required

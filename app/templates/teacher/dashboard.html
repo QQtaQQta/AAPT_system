@@ -1,10 +1,21 @@
 {% extends "base.html" %}
 {% block content %}
+
 <h3>Панель учителя: {{ teacher.user.full_name or teacher.user.username }}</h3>
 
-<h5>Моё расписание</h5>
-<table class="table">
-  <thead><tr><th>Дата</th><th>Время</th><th>Предмет</th><th>Группа</th><th>Действия</th></tr></thead>
+<hr>
+
+<h4>Моё расписание</h4>
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>Дата</th>
+      <th>Время</th>
+      <th>Предмет</th>
+      <th>Группа</th>
+      <th>Действия</th>
+    </tr>
+  </thead>
   <tbody>
     {% for s in schedules %}
       <tr>
@@ -12,7 +23,12 @@
         <td>{{ s.time_start.strftime('%H:%M') }} — {{ s.time_end.strftime('%H:%M') }}</td>
         <td>{{ s.subject.name }}</td>
         <td>{{ s.group.group_name }}</td>
-        <td><a class="btn btn-sm btn-primary" href="{{ url_for('teacher.grade', schedule_id=s.id) }}">Поставить оценку</a></td>
+        <td>
+          <a class="btn btn-sm btn-primary"
+             href="{{ url_for('teacher.grade', schedule_id=s.id) }}">
+             Поставить оценку
+          </a>
+        </td>
       </tr>
     {% else %}
       <tr><td colspan="5">Расписание отсутствует</td></tr>
@@ -20,12 +36,95 @@
   </tbody>
 </table>
 
-<h5>Средний балл по моим предметам</h5>
-<ul>
-  {% for name, avg in subj_avg %}
-    <li>{{ name }} — {{ '%.2f'|format(avg or 0) }}</li>
-  {% else %}
-    <li>Нет данных</li>
-  {% endfor %}
-</ul>
+<hr>
+
+<h4>Средний балл по моим предметам (Общий)</h4>
+<table class="table table-bordered">
+  <thead>
+    <tr>
+      <th>Предмет</th>
+      <th>Средний балл</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in avg_overall %}
+      <tr>
+        <td>{{ row.subject }}</td>
+        <td>{{ '%.2f'|format(row.avg or 0) }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="2">Нет данных</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<hr>
+
+<h4>Средний балл по группам</h4>
+<table class="table table-bordered">
+  <thead>
+    <tr>
+      <th>Предмет</th>
+      <th>Группа</th>
+      <th>Средний балл</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in avg_by_group %}
+      <tr>
+        <td>{{ row.subject }}</td>
+        <td>{{ row.group }}</td>
+        <td>{{ '%.2f'|format(row.avg or 0) }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="3">Нет данных</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<hr>
+
+<h4>Средний балл по экзаменам</h4>
+<table class="table table-bordered">
+  <thead>
+    <tr>
+      <th>Предмет</th>
+      <th>Средний балл</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in avg_exams %}
+      <tr>
+        <td>{{ row.subject }}</td>
+        <td>{{ '%.2f'|format(row.avg or 0) }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="2">Нет данных</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<hr>
+<h4>Средний балл по экзаменам (по группам)</h4>
+<table class="table table-bordered">
+  <thead>
+    <tr>
+      <th>Предмет</th>
+      <th>Группа</th>
+      <th>Средний балл</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in avg_exams_by_group %}
+      <tr>
+        <td>{{ row.subject }}</td>
+        <td>{{ row.group }}</td>
+        <td>{{ '%.2f'|format(row.avg or 0) }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="3">Нет данных</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
 {% endblock %}

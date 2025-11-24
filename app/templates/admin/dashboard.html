@@ -33,10 +33,27 @@
       <div class="mb-2"><input class="form-control" type="password" name="password" placeholder="Пароль" required></div>
       <button class="btn btn-primary">Создать учителя</button>
     </form>
+
+    <h5 class="mt-4">Создать студента</h5>
+    <form method="post" action="{{ url_for('admin.create_student') }}">
+      <div class="mb-2"><input class="form-control" name="username" placeholder="login" required></div>
+      <div class="mb-2"><input class="form-control" name="full_name" placeholder="ФИО" required></div>
+      <div class="mb-2"><input class="form-control" type="password" name="password" placeholder="Пароль" required></div>
+      <div class="mb-2">
+        <select name="group_id" class="form-select" required>
+          <option value="">Выбери группу</option>
+          {% for g in groups %}
+            <option value="{{ g.id }}">{{ g.group_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="btn btn-primary">Создать студента</button>
+    </form>
   </div>
 </div>
 
 <hr/>
+
 <h5>Существующие группы</h5>
 <ul>
   {% for g in groups %}
@@ -49,7 +66,12 @@
 <h5>Предметы</h5>
 <ul>
   {% for s in subjects %}
-    <li>{{ s.name }} {% if s.teacher %} — {{ s.teacher.user.full_name or s.teacher.user.username }}{% endif %}</li>
+    <li>
+      {{ s.name }}
+      {% if s.teacher %}
+        — {{ s.teacher.user.full_name or s.teacher.user.username }}
+      {% endif %}
+    </li>
   {% else %}
     <li>Нет предметов</li>
   {% endfor %}

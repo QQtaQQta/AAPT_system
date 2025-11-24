@@ -1,0 +1,31 @@
+body {
+    background-color: #f8f9fa;
+    color: #222;
+    padding-bottom: 50px;
+    font-family: Arial, sans-serif;
+}
+
+h3, h1 {
+    color: #222;
+}
+
+.navbar {
+    background-color: #e3e3e3 !important;
+}
+
+.nav-link {
+    color: #333 !important;
+}
+
+.navbar-brand.text-brand {
+    color: #fff !important; /* белый текст */
+}
+
+.btn-primary {
+    background-color: #007bff;
+    border-color: #007bff;
+}
+
+.table td, .table th {
+    vertical-align: middle;
+}

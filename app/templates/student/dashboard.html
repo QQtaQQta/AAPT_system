@@ -1,26 +1,58 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Добро пожаловать, {{ student.user.full_name or student.user.username }}</h2>
+<h2>Добро пожаловать, {{ student.user.full_name or student.user.username }}💗💗💗</h2>
 
-<h4>Группа: {{ student.group.group_name }}</h4>
+<h4>Группа: {{ student.group.group_name }} 🎀</h4>
 
 <hr />
-<h5>Средний балл по предметам</h5>
-<table class="table table-sm">
-  <thead><tr><th>Предмет</th><th>Средний</th></tr></thead>
+<h4>Средний балл🎀</h4>
+
+<h5>Общий средний балл по предметам🎀 </h5>
+<table class="table table-bordered">
+  <thead>
+    <tr>
+      <th>Предмет💌</th>
+      <th>Средний балл💖</th>
+    </tr>
+  </thead>
   <tbody>
-    {% for sid, name, avg in avg_per_subject %}
-      <tr><td>{{ name }}</td><td>{{ '%.2f'|format(avg or 0) }}</td></tr>
+    {% for row in avg_overall %}
+      <tr>
+        <td>{{ row.subject }}</td>
+        <td>{{ '%.2f'|format(row.avg or 0) }}</td>
+      </tr>
     {% else %}
-      <tr><td colspan="2">Нет оценок</td></tr>
+      <tr><td colspan="2">Нет данных</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<hr>
+
+<h5>Средний балл по экзаменам🎀</h5>
+<table class="table table-bordered">
+  <thead>
+    <tr>
+      <th>Предмет💌</th>
+      <th>Средний балл💖</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in avg_exams %}
+      <tr>
+        <td>{{ row.subject }}</td>
+        <td>{{ '%.2f'|format(row.avg or 0) }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="2">Нет данных</td></tr>
     {% endfor %}
   </tbody>
 </table>
 
 <hr />
-<h5>Последние оценки</h5>
+<h5>Последние оценки🎀</h5>
 <table class="table table-sm">
-  <thead><tr><th>Предмет</th><th>Оценка</th><th>Тип</th><th>Дата</th></tr></thead>
+  <thead><tr><th>Предмет💌</th><th>Оценка💖</th><th>Тип💌</th><th>Дата💖</th></tr></thead>
   <tbody>
     {% for g in grades %}
       <tr>
@@ -30,7 +62,7 @@
         <td>{{ g.schedule.date.strftime('%Y-%m-%d') if g.schedule else '-' }}</td>
       </tr>
     {% else %}
-      <tr><td colspan="4">Оценок нет</td></tr>
+      <tr><td colspan="4">Оценок нет💌</td></tr>
     {% endfor %}
   </tbody>
 </table>
