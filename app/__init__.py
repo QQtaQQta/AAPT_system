@@ -27,10 +27,10 @@ def create_app():
     login_manager.init_app(app)
     login_manager.login_view = 'auth.login'
 
-    # 🔥 ВАЖНО: кастомное сообщение, вместо "Please log in to access this page."
+    # ВАЖНО: кастомное сообщение, вместо "Please log in to access this page."
     @login_manager.unauthorized_handler
     def unauthorized():
-        flash("Пожалуйста, авторизуйтесь, чтобы продолжить ❤️", "warning")
+        flash("Пожалуйста, авторизуйтесь, чтобы продолжить", "warning")
         return redirect(url_for("auth.login"))
 
     # Load blueprints
@@ -50,6 +50,8 @@ def create_app():
         try:
             db.create_all()
         except Exception:
+            # Не поднимаем исключение, чтобы приложение могло запуститься
+            # Таблицы должны быть созданы через SQL скрипты при инициализации БД
             pass
 
     return app

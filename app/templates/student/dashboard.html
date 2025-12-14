@@ -1,69 +1,102 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Добро пожаловать, {{ student.user.full_name or student.user.username }}💗💗💗</h2>
+{% set grade_labels = {
+    'exam': 'Экзамен',
+    'test': 'Тест',
+    'lesson': 'За урок',
+    'homework': 'Домашняя работа'
+} %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2>Добро пожаловать, {{ student.user.full_name or student.user.username }}!</h2>
+        <p class="text-muted">Группа: <strong>{{ student.group.group_name if student.group else 'Не назначена' }}</strong></p>
+    </div>
+</div>
 
-<h4>Группа: {{ student.group.group_name }} 🎀</h4>
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Общий средний балл по предметам</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Предмет</th>
+                            <th>Средний балл</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in avg_overall %}
+                            <tr>
+                                <td><strong>{{ row.subject }}</strong></td>
+                                <td><span class="badge bg-primary">{{ '%.2f'|format(row.avg or 0) }}</span></td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="2" class="text-center">Нет данных</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Средний балл по экзаменам</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Предмет</th>
+                            <th>Средний балл</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in avg_exams %}
+                            <tr>
+                                <td><strong>{{ row.subject }}</strong></td>
+                                <td><span class="badge bg-success">{{ '%.2f'|format(row.avg or 0) }}</span></td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="2" class="text-center">Нет данных</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
 
-<hr />
-<h4>Средний балл🎀</h4>
-
-<h5>Общий средний балл по предметам🎀 </h5>
-<table class="table table-bordered">
-  <thead>
-    <tr>
-      <th>Предмет💌</th>
-      <th>Средний балл💖</th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for row in avg_overall %}
-      <tr>
-        <td>{{ row.subject }}</td>
-        <td>{{ '%.2f'|format(row.avg or 0) }}</td>
-      </tr>
-    {% else %}
-      <tr><td colspan="2">Нет данных</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
-
-<hr>
-
-<h5>Средний балл по экзаменам🎀</h5>
-<table class="table table-bordered">
-  <thead>
-    <tr>
-      <th>Предмет💌</th>
-      <th>Средний балл💖</th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for row in avg_exams %}
-      <tr>
-        <td>{{ row.subject }}</td>
-        <td>{{ '%.2f'|format(row.avg or 0) }}</td>
-      </tr>
-    {% else %}
-      <tr><td colspan="2">Нет данных</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
-
-<hr />
-<h5>Последние оценки🎀</h5>
-<table class="table table-sm">
-  <thead><tr><th>Предмет💌</th><th>Оценка💖</th><th>Тип💌</th><th>Дата💖</th></tr></thead>
-  <tbody>
-    {% for g in grades %}
-      <tr>
-        <td>{{ g.schedule.subject.name if g.schedule and g.schedule.subject else '-' }}</td>
-        <td>{{ g.value }}</td>
-        <td>{{ g.grade_type }}</td>
-        <td>{{ g.schedule.date.strftime('%Y-%m-%d') if g.schedule else '-' }}</td>
-      </tr>
-    {% else %}
-      <tr><td colspan="4">Оценок нет💌</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Последние оценки</h5>
+    </div>
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Предмет</th>
+                    <th>Оценка</th>
+                    <th>Тип</th>
+                    <th>Дата</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for g in grades[:10] %}
+                    <tr>
+                        <td><strong>{{ g.schedule.subject.name if g.schedule and g.schedule.subject else '-' }}</strong></td>
+                        <td><span class="badge bg-primary">{{ g.value }}</span></td>
+                        <td>{{ grade_labels.get(g.grade_type, g.grade_type) }}</td>
+                        <td>{{ g.schedule.date.strftime('%d.%m.%Y') if g.schedule else '-' }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="4" class="text-center">Оценок нет</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
 {% endblock %}

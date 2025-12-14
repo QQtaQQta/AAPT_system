@@ -80,5 +80,38 @@ def schedule():
 @role_required('student')
 def grades():
     student = Student.query.filter_by(user_id=current_user.id).first()
+    if not student:
+        flash('Профиль студента не найден', 'warning')
+        return redirect(url_for('auth.logout'))
+
+    # Средний балл по каждому предмету
+    avg_by_subject = db.session.query(
+        Subject.name.label('subject'),
+        func.avg(Grade.value).label('avg')
+    ).join(Schedule, Schedule.id == Grade.schedule_id) \
+     .join(Subject, Subject.id == Schedule.subject_id) \
+     .filter(Grade.student_id == student.id) \
+     .group_by(Subject.name) \
+     .order_by(Subject.name) \
+     .all()
+
+    # Средний балл по экзаменам
+    avg_exams = db.session.query(
+        Subject.name.label('subject'),
+        func.avg(Grade.value).label('avg')
+    ).join(Schedule, Schedule.id == Grade.schedule_id) \
+     .join(Subject, Subject.id == Schedule.subject_id) \
+     .filter(Grade.student_id == student.id, Grade.grade_type == 'exam') \
+     .group_by(Subject.name) \
+     .order_by(Subject.name) \
+     .all()
+
+    # Все оценки
     grades = Grade.query.filter_by(student_id=student.id).order_by(Grade.id.desc()).all()
-    return render_template('student/grades.html', grades=grades)
+    
+    return render_template(
+        'student/grades.html',
+        grades=grades,
+        avg_by_subject=avg_by_subject,
+        avg_exams=avg_exams
+    )

@@ -1,18 +1,204 @@
 {% extends "base.html" %}
 {% block content %}
-<h3>Статистика по группам</h3>
-<table class="table">
-  <thead><tr><th>Группа</th><th>Кол-во студентов</th><th>Средний балл</th></tr></thead>
-  <tbody>
-    {% for row in stats %}
-      <tr>
-        <td>{{ row.group.group_name }}</td>
-        <td>{{ row.count }}</td>
-        <td>{% if row.avg is not none %}{{ '%.2f'|format(row.avg) }}{% else %}-{% endif %}</td>
-      </tr>
-    {% else %}
-      <tr><td colspan="3">Нет данных</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h2>Статистика</h2>
+        <p class="text-muted">Выберите группу, предмет, тип оценки и период для просмотра статистики</p>
+    </div>
+</div>
+
+<!-- Выбор группы -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Шаг 1: Выбор группы</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for group in groups %}
+                        <div class="col-md-3 mb-3">
+                            <a href="{{ url_for('admin.stats', group_id=group.id) }}" 
+                               class="btn btn-primary w-100 {% if selected_group and selected_group.id == group.id %}active{% endif %}">
+                                {{ group.group_name }}
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="col-12">
+                            <p class="text-muted">Нет доступных групп</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if selected_group %}
+    <!-- Выбор предмета -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Шаг 2: Выбор предмета (Группа: {{ selected_group.group_name }})</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for subject in subjects %}
+                            <div class="col-md-3 mb-3">
+                                <a href="{{ url_for('admin.stats', group_id=selected_group.id, subject_id=subject.id) }}" 
+                                   class="btn btn-primary w-100 {% if selected_subject_id == subject.id %}active{% endif %}">
+                                    {{ subject.name }}
+                                </a>
+                            </div>
+                        {% else %}
+                            <div class="col-12">
+                                <p class="text-muted">В этой группе нет предметов</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+{% if selected_group and selected_subject_id %}
+    {% set grade_labels = {
+        'exam': 'Экзамен',
+        'test': 'Тест',
+        'lesson': 'За урок',
+        'homework': 'Домашняя работа'
+    } %}
+    <!-- Фильтры -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Шаг 3: Фильтры</h5>
+                </div>
+                <div class="card-body">
+                    <form method="GET" action="{{ url_for('admin.stats') }}">
+                        <input type="hidden" name="group_id" value="{{ selected_group.id }}">
+                        <input type="hidden" name="subject_id" value="{{ selected_subject_id }}">
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Тип оценки</label>
+                                <select name="grade_type" class="form-select" onchange="this.form.submit()">
+                                    <option value="">Все типы</option>
+                                    <option value="exam" {% if selected_grade_type == 'exam' %}selected{% endif %}>Экзамен</option>
+                                    <option value="test" {% if selected_grade_type == 'test' %}selected{% endif %}>Тест</option>
+                                    <option value="lesson" {% if selected_grade_type == 'lesson' %}selected{% endif %}>За урок</option>
+                                    <option value="homework" {% if selected_grade_type == 'homework' %}selected{% endif %}>Домашняя работа</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Месяц</label>
+                                <select name="month" class="form-select" onchange="this.form.submit()">
+                                    <option value="">Все месяцы</option>
+                                    {% for month_item in months_list %}
+                                        <option value="{{ month_item.value }}" 
+                                                {% if selected_month == month_item.value %}selected{% endif %}>
+                                            {{ month_item.label }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Дата начала</label>
+                                <input type="date" name="date_start" class="form-control" value="{{ selected_date_start }}" onchange="this.form.submit()">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Дата конца</label>
+                                <input type="date" name="date_end" class="form-control" value="{{ selected_date_end }}" onchange="this.form.submit()">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Таблица средних баллов учеников -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Средний балл каждого ученика</h5>
+                </div>
+                <div class="card-body">
+                    {% if students_avg %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Студент</th>
+                                        <th>Средний балл</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in students_avg %}
+                                        <tr>
+                                            <td><strong>{{ item.student.user.full_name or item.student.user.username }}</strong></td>
+                                            <td>
+                                                {% if item.avg is not none %}
+                                                    <span class="badge bg-primary">{{ '%.2f'|format(item.avg) }}</span>
+                                                {% else %}
+                                                    <span class="text-muted">Нет оценок</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Нет данных о средних баллах</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Таблица всех оценок -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Все оценки</h5>
+                </div>
+                <div class="card-body">
+                    {% if all_grades %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Студент</th>
+                                        <th>Оценка</th>
+                                        <th>Тип</th>
+                                        <th>Дата</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for grade, schedule, student, user in all_grades %}
+                                        <tr>
+                                            <td><strong>{{ user.full_name or user.username }}</strong></td>
+                                            <td><span class="badge bg-primary">{{ grade.value }}</span></td>
+                                            <td>{{ grade_labels.get(grade.grade_type, grade.grade_type) }}</td>
+                                            <td>{{ schedule.date.strftime('%d.%m.%Y') }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Нет оценок за выбранный период</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+
 {% endblock %}

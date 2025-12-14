@@ -1,61 +1,200 @@
+/* Современный дизайн для админа */
+:root {
+    --admin-primary: #6C5CE7;
+    --admin-secondary: #7B6FEA;
+    --admin-accent: #9C88FF;
+    --admin-bg: #F5F3FF;
+    --admin-card: #FFFFFF;
+    --admin-text: #2D1B69;
+    --admin-border: #D4C5F9;
+    --admin-danger: #E74C3C;
+}
+
 body {
-    background-color: #1a1a1a;
-    color: #f5f5f5;
-    /* готические системные шрифты */
-    font-family: "Old English Text MT", "Garamond", "Courier New", "Lucida Console", monospace;
+    background: linear-gradient(135deg, #F5F3FF 0%, #EDE9FE 100%);
+    color: var(--admin-text);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+    padding-bottom: 50px;
 }
 
 .navbar {
-    background: linear-gradient(90deg, #2b2b2b, #111111);
-    border-bottom: 3px solid #444;
+    background: linear-gradient(135deg, var(--admin-primary) 0%, var(--admin-secondary) 100%);
+    box-shadow: 0 2px 10px rgba(108, 92, 231, 0.2);
+    padding: 1rem 0;
+}
+
+.navbar-brand {
+    color: #FFFFFF !important;
+    font-weight: 600;
+    font-size: 1.3rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.navbar-brand svg {
+    fill: #FFFFFF;
 }
 
 .navbar .nav-link {
-    color: #ff5555 !important;
-    font-weight: bold;
-    font-family: "Courier New", "Lucida Console", monospace;
+    color: rgba(255, 255, 255, 0.95) !important;
+    font-weight: 500;
+    padding: 0.5rem 1rem !important;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    margin: 0 0.2rem;
 }
 
 .navbar .nav-link:hover {
-    color: #ff0000 !important;
-    text-shadow: 0 0 5px #ff5555;
+    background-color: rgba(255, 255, 255, 0.2);
+    color: #FFFFFF !important;
+    transform: translateY(-2px);
 }
 
 .btn-role {
-    background-color: #ff2222;
-    border-color: #990000;
-    color: #fff;
-    font-weight: bold;
-    border-radius: 10px;
-    transition: 0.2s;
-    font-family: "Courier New", "Lucida Console", monospace;
-}
-
-.btn {
-    background-color: #ff4d4d !important; /* красные кнопки */
-    border-color: #ff4d4d !important;
-    color: #fff !important;
-    font-family: "Courier New", "Lucida Console", monospace;
-}
-
-.btn:hover {
-    background-color: #e60000 !important;
-    border-color: #e60000 !important;
+    background: linear-gradient(135deg, #FFFFFF 0%, #F5F3FF 100%);
+    color: var(--admin-primary) !important;
+    border: 2px solid var(--admin-primary);
+    border-radius: 25px;
+    padding: 0.5rem 1.5rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
 }
 
 .btn-role:hover {
-    background-color: #990000;
-    transform: scale(1.05);
-    box-shadow: 0 0 10px #ff2222;
+    background: var(--admin-primary);
+    color: #FFFFFF !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(108, 92, 231, 0.3);
 }
 
-.table td, .table th {
+.container {
+    max-width: 1400px;
+}
+
+h2, h3, h4, h5 {
+    color: var(--admin-primary);
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+}
+
+.card {
+    background: var(--admin-card);
+    border: 1px solid var(--admin-border);
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(108, 92, 231, 0.1);
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+}
+
+.card-header {
+    background: linear-gradient(135deg, var(--admin-primary) 0%, var(--admin-secondary) 100%);
+    color: #FFFFFF !important;
+    padding: 1rem 1.5rem;
+    font-weight: 600;
+}
+
+.card-header h5 {
+    color: #FFFFFF !important;
+    font-weight: 600;
+    margin: 0;
+}
+
+.card-header .text-white {
+    color: #FFFFFF !important;
+}
+
+.table {
+    background: var(--admin-card);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(108, 92, 231, 0.1);
+}
+
+.table thead {
+    background: linear-gradient(135deg, var(--admin-primary) 0%, var(--admin-secondary) 100%);
+    color: #FFFFFF;
+}
+
+.table thead th {
+    border: none;
+    padding: 1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+}
+
+.table tbody tr {
+    transition: all 0.2s ease;
+}
+
+.table tbody tr:hover {
+    background-color: var(--admin-bg);
+    transform: scale(1.01);
+}
+
+.table td {
+    padding: 1rem;
+    border-color: var(--admin-border);
     vertical-align: middle;
-    border-color: #444 !important;
-    font-family: "Courier New", monospace;
 }
 
-h3, h4, h5 {
-    color: #ff5555;
-    font-family: "Old English Text MT", "Garamond", "Courier New", serif;
+.btn-primary {
+    background: linear-gradient(135deg, var(--admin-primary) 0%, var(--admin-secondary) 100%);
+    border: none;
+    border-radius: 8px;
+    padding: 0.6rem 1.5rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(108, 92, 231, 0.3);
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, var(--admin-danger) 0%, #C0392B 100%);
+    border: none;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-danger:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
+}
+
+.alert {
+    border-radius: 10px;
+    border: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.badge {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 500;
+}
+
+hr {
+    border: none;
+    border-top: 2px solid var(--admin-border);
+    margin: 2rem 0;
+}
+
+.form-select, .form-control {
+    border-radius: 8px;
+    border: 1px solid var(--admin-border);
+    padding: 0.6rem 1rem;
+    transition: all 0.3s ease;
+}
+
+.form-select:focus, .form-control:focus {
+    border-color: var(--admin-primary);
+    box-shadow: 0 0 0 0.2rem rgba(108, 92, 231, 0.25);
 }

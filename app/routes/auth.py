@@ -35,7 +35,7 @@ def login():
             return render_template('login.html')
 
         if not user.check_password(password):
-            flash("Пароль неверный. Попробуйте ещё раз ❤️", "danger")
+            flash("Пароль неверный. Попробуйте ещё раз", "danger")
             return render_template('login.html')
 
         # Всё ок — логиним

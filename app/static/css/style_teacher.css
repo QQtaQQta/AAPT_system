@@ -1,31 +1,189 @@
-body {
-    background-color: #f8f9fa;
-    color: #222;
-    padding-bottom: 50px;
-    font-family: Arial, sans-serif;
+/* Современный дизайн для учителя */
+:root {
+    --teacher-primary: #28A745;
+    --teacher-secondary: #34CE57;
+    --teacher-accent: #5CB85C;
+    --teacher-bg: #F0FDF4;
+    --teacher-card: #FFFFFF;
+    --teacher-text: #1E3A1E;
+    --teacher-border: #C8E6C9;
 }
 
-h3, h1 {
-    color: #222;
+body {
+    background: linear-gradient(135deg, #F0FDF4 0%, #E8F5E9 100%);
+    color: var(--teacher-text);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+    padding-bottom: 50px;
 }
 
 .navbar {
-    background-color: #e3e3e3 !important;
+    background: linear-gradient(135deg, var(--teacher-primary) 0%, var(--teacher-secondary) 100%);
+    box-shadow: 0 2px 10px rgba(40, 167, 69, 0.2);
+    padding: 1rem 0;
 }
 
-.nav-link {
-    color: #333 !important;
+.navbar-brand {
+    color: #FFFFFF !important;
+    font-weight: 600;
+    font-size: 1.3rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
 
-.navbar-brand.text-brand {
-    color: #fff !important; /* белый текст */
+.navbar-brand svg {
+    fill: #FFFFFF;
+}
+
+.navbar .nav-link {
+    color: rgba(255, 255, 255, 0.95) !important;
+    font-weight: 500;
+    padding: 0.5rem 1rem !important;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    margin: 0 0.2rem;
+}
+
+.navbar .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+    color: #FFFFFF !important;
+    transform: translateY(-2px);
+}
+
+.btn-role {
+    background: linear-gradient(135deg, #FFFFFF 0%, #F0FDF4 100%);
+    color: var(--teacher-primary) !important;
+    border: 2px solid var(--teacher-primary);
+    border-radius: 25px;
+    padding: 0.5rem 1.5rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-role:hover {
+    background: var(--teacher-primary);
+    color: #FFFFFF !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+}
+
+.container {
+    max-width: 1200px;
+}
+
+h2, h3, h4, h5 {
+    color: var(--teacher-primary);
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+}
+
+.card {
+    background: var(--teacher-card);
+    border: 1px solid var(--teacher-border);
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(40, 167, 69, 0.1);
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+}
+
+.card-header {
+    background: linear-gradient(135deg, var(--teacher-primary) 0%, var(--teacher-secondary) 100%);
+    color: #FFFFFF !important;
+    padding: 1rem 1.5rem;
+    font-weight: 600;
+}
+
+.card-header h5 {
+    color: #FFFFFF !important;
+    font-weight: 600;
+    margin: 0;
+}
+
+.card-header .text-white {
+    color: #FFFFFF !important;
+}
+
+.table {
+    background: var(--teacher-card);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(40, 167, 69, 0.1);
+}
+
+.table thead {
+    background: linear-gradient(135deg, var(--teacher-primary) 0%, var(--teacher-secondary) 100%);
+    color: #FFFFFF;
+}
+
+.table thead th {
+    border: none;
+    padding: 1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+}
+
+.table tbody tr {
+    transition: all 0.2s ease;
+}
+
+.table tbody tr:hover {
+    background-color: var(--teacher-bg);
+    transform: scale(1.01);
+}
+
+.table td {
+    padding: 1rem;
+    border-color: var(--teacher-border);
+    vertical-align: middle;
 }
 
 .btn-primary {
-    background-color: #007bff;
-    border-color: #007bff;
+    background: linear-gradient(135deg, var(--teacher-primary) 0%, var(--teacher-secondary) 100%);
+    border: none;
+    border-radius: 8px;
+    padding: 0.6rem 1.5rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
 }
 
-.table td, .table th {
-    vertical-align: middle;
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+}
+
+.alert {
+    border-radius: 10px;
+    border: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.badge {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 500;
+}
+
+hr {
+    border: none;
+    border-top: 2px solid var(--teacher-border);
+    margin: 2rem 0;
+}
+
+.group-card {
+    background: var(--teacher-card);
+    border: 2px solid var(--teacher-border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.group-card:hover {
+    border-color: var(--teacher-primary);
+    box-shadow: 0 4px 12px rgba(40, 167, 69, 0.2);
+    transform: translateY(-2px);
 }

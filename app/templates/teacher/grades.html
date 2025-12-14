@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h2>Оценки по группам</h2>
+        <p class="text-muted">Выберите группу для просмотра средних баллов учеников по предметам</p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Выбор группы</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for group in groups %}
+                        <div class="col-md-4 mb-3">
+                            <a href="{{ url_for('teacher.grades', group_id=group.id) }}" 
+                               class="text-decoration-none d-block">
+                                <div class="card group-card">
+                                    <div class="card-body">
+                                        <h5 class="mb-2">{{ group.group_name }}</h5>
+                                        <p class="text-muted mb-0">Нажмите для просмотра оценок</p>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="col-12">
+                            <p class="text-muted">Нет доступных групп</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if selected_group %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Группа: {{ selected_group.group_name }}</h5>
+                </div>
+                <div class="card-body">
+                    {% if students_grades %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Студент</th>
+                                        {% if students_grades %}
+                                            {% set first_student = students_grades[0] %}
+                                            {% for subject in first_student.subjects %}
+                                                <th>{{ subject.subject }}</th>
+                                            {% endfor %}
+                                        {% endif %}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in students_grades %}
+                                        <tr>
+                                            <td><strong>{{ item.student.user.full_name or item.student.user.username }}</strong></td>
+                                            {% for subject in item.subjects %}
+                                                <td>
+                                                    <span class="badge bg-primary">{{ '%.2f'|format(subject.avg or 0) }}</span>
+                                                </td>
+                                            {% endfor %}
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">В этой группе нет студентов с оценками</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+{% endblock %}

@@ -1,80 +1,323 @@
 {% extends "base.html" %}
 {% block content %}
-<h3>Админ-панель</h3>
+<div class="row mb-4">
+    <div class="col-12">
+        <h2>Панель администратора</h2>
+        <p class="text-muted">Управление системой учета успеваемости</p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Создать группу</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{{ url_for('admin.create_group') }}">
+                    <div class="mb-3">
+                        <input class="form-control" name="name" placeholder="Название группы" required>
+                    </div>
+                    <button class="btn btn-primary w-100">Создать</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Создать предмет</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{{ url_for('admin.create_subject') }}">
+                    <div class="mb-3">
+                        <input class="form-control" name="name" placeholder="Название предмета" required>
+                    </div>
+                    <div class="mb-3">
+                        <select name="teacher_id" class="form-select">
+                            <option value="">Без привязки</option>
+                            {% for t in teachers %}
+                                <option value="{{ t.id }}">{{ t.user.full_name or t.user.username }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button class="btn btn-primary w-100">Создать предмет</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Создать учителя</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{{ url_for('admin.create_teacher') }}">
+                    <div class="mb-3">
+                        <input class="form-control" name="username" placeholder="Логин" required>
+                    </div>
+                    <div class="mb-3">
+                        <input class="form-control" name="full_name" placeholder="ФИО" required>
+                    </div>
+                    <div class="mb-3">
+                        <input class="form-control" type="password" name="password" placeholder="Пароль" required>
+                    </div>
+                    <button class="btn btn-primary w-100">Создать учителя</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Создать студента</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{{ url_for('admin.create_student') }}">
+                    <div class="mb-3">
+                        <input class="form-control" name="username" placeholder="Логин" required>
+                    </div>
+                    <div class="mb-3">
+                        <input class="form-control" name="full_name" placeholder="ФИО" required>
+                    </div>
+                    <div class="mb-3">
+                        <input class="form-control" type="password" name="password" placeholder="Пароль" required>
+                    </div>
+                    <div class="mb-3">
+                        <select name="group_id" class="form-select" required>
+                            <option value="">Выберите группу</option>
+                            {% for g in groups %}
+                                <option value="{{ g.id }}">{{ g.group_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button class="btn btn-primary w-100">Создать студента</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<hr/>
 
 <div class="row">
   <div class="col-md-6">
-    <h5>Создать группу</h5>
-    <form method="post" action="{{ url_for('admin.create_group') }}">
-      <div class="mb-2"><input class="form-control" name="name" placeholder="Название группы" required></div>
-      <button class="btn btn-primary">Создать</button>
-    </form>
-
-    <h5 class="mt-4">Создать предмет</h5>
-    <form method="post" action="{{ url_for('admin.create_subject') }}">
-      <div class="mb-2"><input class="form-control" name="name" placeholder="Название предмета" required></div>
-      <div class="mb-2">
-        <select name="teacher_id" class="form-select">
-          <option value="">Без привязки</option>
-          {% for t in teachers %}
-            <option value="{{ t.id }}">{{ t.user.full_name or t.user.username }}</option>
-          {% endfor %}
-        </select>
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">Существующие группы</h5>
       </div>
-      <button class="btn btn-primary">Создать предмет</button>
-    </form>
+      <div class="card-body">
+        {% if groups %}
+          <div class="mb-3">
+            <input type="text" class="form-control" id="searchGroups" placeholder="Поиск по названию группы..." onkeyup="filterTable('searchGroups', 'groupsTable')">
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover" id="groupsTable">
+              <thead>
+                <tr>
+                  <th>Название</th>
+                  <th>Действия</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for g in groups %}
+                  <tr>
+                    <td><strong>{{ g.group_name }}</strong></td>
+                    <td>
+                      <form method="POST" action="{{ url_for('admin.delete_group', group_id=g.id) }}" 
+                            onsubmit="return confirm('Вы уверены, что хотите удалить группу {{ g.group_name }}?');" 
+                            style="display: inline;">
+                        <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
+                      </form>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="text-muted">Нет групп</p>
+        {% endif %}
+      </div>
+    </div>
   </div>
 
   <div class="col-md-6">
-    <h5>Создать учителя</h5>
-    <form method="post" action="{{ url_for('admin.create_teacher') }}">
-      <div class="mb-2"><input class="form-control" name="username" placeholder="login" required></div>
-      <div class="mb-2"><input class="form-control" name="full_name" placeholder="ФИО" required></div>
-      <div class="mb-2"><input class="form-control" type="password" name="password" placeholder="Пароль" required></div>
-      <button class="btn btn-primary">Создать учителя</button>
-    </form>
-
-    <h5 class="mt-4">Создать студента</h5>
-    <form method="post" action="{{ url_for('admin.create_student') }}">
-      <div class="mb-2"><input class="form-control" name="username" placeholder="login" required></div>
-      <div class="mb-2"><input class="form-control" name="full_name" placeholder="ФИО" required></div>
-      <div class="mb-2"><input class="form-control" type="password" name="password" placeholder="Пароль" required></div>
-      <div class="mb-2">
-        <select name="group_id" class="form-select" required>
-          <option value="">Выбери группу</option>
-          {% for g in groups %}
-            <option value="{{ g.id }}">{{ g.group_name }}</option>
-          {% endfor %}
-        </select>
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">Предметы</h5>
       </div>
-      <button class="btn btn-primary">Создать студента</button>
-    </form>
+      <div class="card-body">
+        {% if subjects %}
+          <div class="mb-3">
+            <input type="text" class="form-control" id="searchSubjects" placeholder="Поиск по названию предмета..." onkeyup="filterTable('searchSubjects', 'subjectsTable')">
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover" id="subjectsTable">
+              <thead>
+                <tr>
+                  <th>Название</th>
+                  <th>Учитель</th>
+                  <th>Действия</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for s in subjects %}
+                  <tr>
+                    <td><strong>{{ s.name }}</strong></td>
+                    <td>
+                      {% if s.teacher %}
+                        {{ s.teacher.user.full_name or s.teacher.user.username }}
+                      {% else %}
+                        <span class="text-muted">Не назначен</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      <form method="POST" action="{{ url_for('admin.delete_subject', subject_id=s.id) }}" 
+                            onsubmit="return confirm('Вы уверены, что хотите удалить предмет {{ s.name }}?');" 
+                            style="display: inline;">
+                        <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
+                      </form>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="text-muted">Нет предметов</p>
+        {% endif %}
+      </div>
+    </div>
   </div>
 </div>
 
 <hr/>
 
-<h5>Существующие группы</h5>
-<ul>
-  {% for g in groups %}
-    <li>{{ g.group_name }}</li>
-  {% else %}
-    <li>Нет групп</li>
-  {% endfor %}
-</ul>
+<div class="row">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">Учителя</h5>
+      </div>
+      <div class="card-body">
+        {% if teachers %}
+          <div class="mb-3">
+            <input type="text" class="form-control" id="searchTeachers" placeholder="Поиск по ФИО или логину..." onkeyup="filterTable('searchTeachers', 'teachersTable')">
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover" id="teachersTable">
+              <thead>
+                <tr>
+                  <th>ФИО</th>
+                  <th>Логин</th>
+                  <th>Действия</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for t in teachers %}
+                  <tr>
+                    <td><strong>{{ t.user.full_name }}</strong></td>
+                    <td>{{ t.user.username }}</td>
+                    <td>
+                      <form method="POST" action="{{ url_for('admin.delete_teacher', teacher_id=t.id) }}" 
+                            onsubmit="return confirm('Вы уверены, что хотите удалить учителя {{ t.user.full_name }}?');" 
+                            style="display: inline;">
+                        <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
+                      </form>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="text-muted">Нет учителей</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
 
-<h5>Предметы</h5>
-<ul>
-  {% for s in subjects %}
-    <li>
-      {{ s.name }}
-      {% if s.teacher %}
-        — {{ s.teacher.user.full_name or s.teacher.user.username }}
-      {% endif %}
-    </li>
-  {% else %}
-    <li>Нет предметов</li>
-  {% endfor %}
-</ul>
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">Студенты</h5>
+      </div>
+      <div class="card-body">
+        {% set all_students = [] %}
+        {% for g in groups %}
+          {% for student in g.students %}
+            {% set _ = all_students.append(student) %}
+          {% endfor %}
+        {% endfor %}
+        
+        {% if all_students %}
+          <div class="mb-3">
+            <input type="text" class="form-control" id="searchStudents" placeholder="Поиск по ФИО, логину или группе..." onkeyup="filterTable('searchStudents', 'studentsTable')">
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover" id="studentsTable">
+              <thead>
+                <tr>
+                  <th>ФИО</th>
+                  <th>Логин</th>
+                  <th>Группа</th>
+                  <th>Действия</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for student in all_students %}
+                  <tr>
+                    <td><strong>{{ student.user.full_name }}</strong></td>
+                    <td>{{ student.user.username }}</td>
+                    <td>{{ student.group.group_name if student.group else '-' }}</td>
+                    <td>
+                      <form method="POST" action="{{ url_for('admin.delete_student', student_id=student.id) }}" 
+                            onsubmit="return confirm('Вы уверены, что хотите удалить студента {{ student.user.full_name }}?');" 
+                            style="display: inline;">
+                        <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
+                      </form>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="text-muted">Нет студентов</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function filterTable(inputId, tableId) {
+    const input = document.getElementById(inputId);
+    const filter = input.value.toLowerCase();
+    const table = document.getElementById(tableId);
+    const tr = table.getElementsByTagName("tr");
+
+    for (let i = 1; i < tr.length; i++) {
+        const td = tr[i].getElementsByTagName("td");
+        let found = false;
+        for (let j = 0; j < td.length; j++) {
+            if (td[j]) {
+                const txtValue = td[j].textContent || td[j].innerText;
+                if (txtValue.toLowerCase().indexOf(filter) > -1) {
+                    found = true;
+                    break;
+                }
+            }
+        }
+        tr[i].style.display = found ? "" : "none";
+    }
+}
+</script>
 
 {% endblock %}

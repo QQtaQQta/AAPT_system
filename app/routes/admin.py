@@ -4,6 +4,7 @@ from app import db
 from app.models import User, Teacher, Student, Group, Subject, Schedule, Grade
 from datetime import date, time
 from sqlalchemy import func
+import sqlalchemy as sa
 
 admin_bp = Blueprint('admin', __name__, template_folder='../templates', static_folder='../static')
 
@@ -25,7 +26,7 @@ def role_required(role):
 @role_required('admin')
 def dashboard():
     groups = Group.query.order_by(Group.group_name).all()
-    teachers = Teacher.query.join(User).all()
+    teachers = Teacher.query.join(User).order_by(User.full_name).all()
     subjects = Subject.query.order_by(Subject.name).all()
     return render_template('admin/dashboard.html', groups=groups, teachers=teachers, subjects=subjects)
 
@@ -200,28 +201,228 @@ def create_schedule():
 @login_required
 @role_required('admin')
 def stats():
-    stats = []
     groups = Group.query.order_by(Group.group_name).all()
+    group_id = request.args.get('group_id', type=int)
+    subject_id = request.args.get('subject_id', type=int)
+    grade_type = request.args.get('grade_type', type=str)
+    month = request.args.get('month', type=str)
+    date_start = request.args.get('date_start', type=str)
+    date_end = request.args.get('date_end', type=str)
+    
+    selected_group = None
+    subjects = []
+    students_avg = []
+    all_grades = []
+    months_list = []
+    
+    if group_id:
+        selected_group = Group.query.get(group_id)
+        if selected_group:
+            # Получаем все предметы, которые есть в расписании этой группы
+            subjects = db.session.query(Subject).distinct() \
+                .join(Schedule, Schedule.subject_id == Subject.id) \
+                .filter(Schedule.group_id == group_id) \
+                .order_by(Subject.name) \
+                .all()
+    
+    if group_id and subject_id:
+        # Получаем средний балл каждого ученика по выбранному предмету
+        students = Student.query.filter_by(group_id=group_id).all()
 
-    for g in groups:
-        students = Student.query.filter_by(group_id=g.id).all()
-        count_students = len(students)
-        avg = None
-
-        if count_students > 0:
-            avg_value = (
-                db.session.query(func.avg(Grade.value))
-                .join(Schedule, Grade.schedule_id == Schedule.id)
-                .join(Student, Grade.student_id == Student.id)
-                .filter(Student.group_id == g.id)
-                .scalar()
+        # Формируем базовый запрос для оценок
+        query = db.session.query(Grade, Schedule, Student, User) \
+            .join(Schedule, Schedule.id == Grade.schedule_id) \
+            .join(Student, Student.id == Grade.student_id) \
+            .join(User, User.id == Student.user_id) \
+            .filter(
+                Schedule.subject_id == subject_id,
+                Schedule.group_id == group_id
             )
-            avg = float(avg_value) if avg_value is not None else None
 
-        stats.append({
-            'group': g,
-            'count': count_students,
-            'avg': avg
-        })
+        # Фильтр по типу оценки
+        if grade_type:
+            query = query.filter(Grade.grade_type == grade_type)
 
-    return render_template('admin/stats.html', stats=stats)
+        # Фильтр по месяцу
+        if month:
+            year, month_num = map(int, month.split('-'))
+            query = query.filter(
+                sa.extract('year', Schedule.date) == year,
+                sa.extract('month', Schedule.date) == month_num
+            )
+
+        # Фильтр по периоду
+        if date_start:
+            query = query.filter(Schedule.date >= date_start)
+        if date_end:
+            query = query.filter(Schedule.date <= date_end)
+
+        # Получаем все оценки с фильтрами
+        all_grades = query.order_by(Schedule.date.desc(), User.full_name).all()
+
+        # Вычисляем средний балл для каждого студента с учетом фильтров
+        for student in students:
+            avg_query = db.session.query(
+                func.avg(Grade.value).label('avg')
+            ).join(Schedule, Schedule.id == Grade.schedule_id) \
+             .filter(
+                 Grade.student_id == student.id,
+                 Schedule.subject_id == subject_id,
+                 Schedule.group_id == group_id
+             )
+
+            if grade_type:
+                avg_query = avg_query.filter(Grade.grade_type == grade_type)
+            if month:
+                year, month_num = map(int, month.split('-'))
+                avg_query = avg_query.filter(
+                    sa.extract('year', Schedule.date) == year,
+                    sa.extract('month', Schedule.date) == month_num
+                )
+            if date_start:
+                avg_query = avg_query.filter(Schedule.date >= date_start)
+            if date_end:
+                avg_query = avg_query.filter(Schedule.date <= date_end)
+
+            avg_value = avg_query.scalar()
+
+            students_avg.append({
+                'student': student,
+                'avg': float(avg_value) if avg_value is not None else None
+            })
+
+        # Получаем список месяцев для выпадающего списка
+        months_data = db.session.query(
+            sa.extract('year', Schedule.date).label('year'),
+            sa.extract('month', Schedule.date).label('month')
+        ).join(Grade, Grade.schedule_id == Schedule.id) \
+         .filter(
+             Schedule.subject_id == subject_id,
+             Schedule.group_id == group_id
+         ).distinct().order_by(
+             sa.extract('year', Schedule.date).desc(),
+             sa.extract('month', Schedule.date).desc()
+         ).all()
+
+        for year, month_num in months_data:
+            month_str = f"{int(year)}-{int(month_num):02d}"
+            months_list.append({
+                'value': month_str,
+                'label': f"{int(month_num):02d}.{int(year)}"
+            })
+    
+    return render_template(
+        'admin/stats.html',
+        groups=groups,
+        selected_group=selected_group,
+        subjects=subjects,
+        students_avg=students_avg,
+        all_grades=all_grades,
+        months_list=months_list,
+        selected_subject_id=subject_id,
+        selected_grade_type=grade_type,
+        selected_month=month,
+        selected_date_start=date_start,
+        selected_date_end=date_end
+    )
+
+
+# ---------- УДАЛЕНИЕ СТУДЕНТА ----------
+@admin_bp.route('/delete_student/<int:student_id>', methods=['POST'])
+@login_required
+@role_required('admin')
+def delete_student(student_id):
+    student = Student.query.get_or_404(student_id)
+    user = student.user
+    
+    # Удаляем все оценки студента
+    Grade.query.filter_by(student_id=student.id).delete()
+    
+    # Удаляем студента и пользователя (каскадное удаление должно сработать)
+    db.session.delete(student)
+    db.session.delete(user)
+    db.session.commit()
+    
+    flash('Студент успешно удален', 'success')
+    return redirect(url_for('admin.dashboard'))
+
+
+# ---------- УДАЛЕНИЕ УЧИТЕЛЯ ----------
+@admin_bp.route('/delete_teacher/<int:teacher_id>', methods=['POST'])
+@login_required
+@role_required('admin')
+def delete_teacher(teacher_id):
+    teacher = Teacher.query.get_or_404(teacher_id)
+    user = teacher.user
+    
+    # Отвязываем предметы от учителя
+    Subject.query.filter_by(teacher_id=teacher.id).update({'teacher_id': None})
+    
+    # Удаляем учителя и пользователя
+    db.session.delete(teacher)
+    db.session.delete(user)
+    db.session.commit()
+    
+    flash('Учитель успешно удален', 'success')
+    return redirect(url_for('admin.dashboard'))
+
+
+# ---------- УДАЛЕНИЕ ГРУППЫ ----------
+@admin_bp.route('/delete_group/<int:group_id>', methods=['POST'])
+@login_required
+@role_required('admin')
+def delete_group(group_id):
+    group = Group.query.get_or_404(group_id)
+    
+    # Проверяем, есть ли студенты в группе
+    students_count = Student.query.filter_by(group_id=group_id).count()
+    if students_count > 0:
+        flash('Невозможно удалить группу: в ней есть студенты', 'danger')
+        return redirect(url_for('admin.dashboard'))
+    
+    # Удаляем расписание группы
+    Schedule.query.filter_by(group_id=group_id).delete()
+    
+    db.session.delete(group)
+    db.session.commit()
+    
+    flash('Группа успешно удалена', 'success')
+    return redirect(url_for('admin.dashboard'))
+
+
+# ---------- УДАЛЕНИЕ ПРЕДМЕТА ----------
+@admin_bp.route('/delete_subject/<int:subject_id>', methods=['POST'])
+@login_required
+@role_required('admin')
+def delete_subject(subject_id):
+    subject = Subject.query.get_or_404(subject_id)
+    
+    # Удаляем все расписания и оценки по этому предмету
+    schedules = Schedule.query.filter_by(subject_id=subject_id).all()
+    for schedule in schedules:
+        Grade.query.filter_by(schedule_id=schedule.id).delete()
+        db.session.delete(schedule)
+    
+    db.session.delete(subject)
+    db.session.commit()
+    
+    flash('Предмет успешно удален', 'success')
+    return redirect(url_for('admin.dashboard'))
+
+
+# ---------- УДАЛЕНИЕ РАСПИСАНИЯ ----------
+@admin_bp.route('/delete_schedule/<int:schedule_id>', methods=['POST'])
+@login_required
+@role_required('admin')
+def delete_schedule(schedule_id):
+    schedule = Schedule.query.get_or_404(schedule_id)
+    group_id = schedule.group_id
+    
+    # Удаляем все оценки по этому расписанию
+    Grade.query.filter_by(schedule_id=schedule_id).delete()
+    
+    db.session.delete(schedule)
+    db.session.commit()
+    
+    flash('Занятие успешно удалено', 'success')
+    return redirect(url_for('admin.schedule', group_id=group_id))
