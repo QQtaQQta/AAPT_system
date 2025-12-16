@@ -79,6 +79,13 @@ def schedule():
 @login_required
 @role_required('student')
 def grades():
+    return stats()
+
+
+@student_bp.route('/stats')
+@login_required
+@role_required('student')
+def stats():
     student = Student.query.filter_by(user_id=current_user.id).first()
     if not student:
         flash('Профиль студента не найден', 'warning')
@@ -110,7 +117,7 @@ def grades():
     grades = Grade.query.filter_by(student_id=student.id).order_by(Grade.id.desc()).all()
     
     return render_template(
-        'student/grades.html',
+        'student/stats.html',
         grades=grades,
         avg_by_subject=avg_by_subject,
         avg_exams=avg_exams

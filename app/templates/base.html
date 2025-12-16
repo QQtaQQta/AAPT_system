@@ -41,11 +41,11 @@
           {% if current_user.role == 'student' %}
             <li class="nav-item"><a class="nav-link" href="{{ url_for('student.dashboard') }}">Мой профиль</a></li>
             <li class="nav-item"><a class="nav-link" href="{{ url_for('student.schedule') }}">Расписание</a></li>
-            <li class="nav-item"><a class="nav-link" href="{{ url_for('student.grades') }}">Оценки</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('student.stats') }}">Статистика</a></li>
           {% elif current_user.role == 'teacher' %}
             <li class="nav-item"><a class="nav-link" href="{{ url_for('teacher.dashboard') }}">Панель управления</a></li>
             <li class="nav-item"><a class="nav-link" href="{{ url_for('teacher.schedule') }}">Расписание</a></li>
-            <li class="nav-item"><a class="nav-link" href="{{ url_for('teacher.grades') }}">Оценки</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('teacher.stats') }}">Статистика</a></li>
           {% elif current_user.role == 'admin' %}
             <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.dashboard') }}">Панель управления</a></li>
             <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.create_schedule') }}">Добавить занятие</a></li>
